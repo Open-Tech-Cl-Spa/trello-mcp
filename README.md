@@ -59,12 +59,36 @@ Then reload: `source ~/.zshrc`
 ### 3. Install the plugin
 
 **Claude Code (CLI):**
+
+Add the marketplace and install:
 ```bash
-claude plugin add github:Open-Tech-Cl-Spa/trello-mcp
+/plugin marketplace add Open-Tech-Cl-Spa/trello-mcp
+/plugin install trello-mcp@trello-plugins
 ```
 
-**Claude Desktop / Cowork:**
-Download the `.plugin` file from the [releases page](https://github.com/Open-Tech-Cl-Spa/trello-mcp/releases) and open it — Claude will prompt you to install it.
+Or for quick testing without installing:
+```bash
+claude --plugin-dir /path/to/trello-mcp
+```
+
+**Claude Desktop:**
+
+Edit `~/Library/Application Support/Claude/claude_desktop_config.json` and add:
+
+```json
+{
+  "mcpServers": {
+    "trello": {
+      "command": "node",
+      "args": ["/path/to/trello-mcp/servers/index.js"],
+      "env": {
+        "TRELLO_API_KEY": "your-api-key",
+        "TRELLO_TOKEN": "your-token"
+      }
+    }
+  }
+}
+```
 
 ## Usage examples
 

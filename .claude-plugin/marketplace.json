@@ -1,0 +1,17 @@
+{
+  "name": "trello-plugins",
+  "owner": {
+    "name": "Open Tech SpA"
+  },
+  "plugins": [
+    {
+      "name": "trello-mcp",
+      "source": {
+        "source": "github",
+        "repo": "Open-Tech-Cl-Spa/trello-mcp"
+      },
+      "description": "Trello integration for Claude — manage boards, cards, lists, labels, and members directly from conversations",
+      "version": "0.1.0"
+    }
+  ]
+}
