@@ -58,12 +58,13 @@ Then reload: `source ~/.zshrc`
 
 ### 3. Install the plugin
 
-**Claude Desktop / Cowork:** Open the .plugin file — Claude will prompt you to install it.
-
 **Claude Code (CLI):**
 ```bash
-claude plugin add /path/to/trello-mcp.plugin
+claude plugin add github:Open-Tech-Cl-Spa/trello-mcp
 ```
+
+**Claude Desktop / Cowork:**
+Download the `.plugin` file from the [releases page](https://github.com/Open-Tech-Cl-Spa/trello-mcp/releases) and open it — Claude will prompt you to install it.
 
 ## Usage examples
 
