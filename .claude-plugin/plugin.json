@@ -1,0 +1,11 @@
+{
+  "name": "trello-mcp",
+  "version": "0.1.0",
+  "description": "Trello integration for Claude — manage boards, cards, lists, labels, and members directly from conversations. Includes skills for board setup, bulk card creation, and sprint management.",
+  "author": {
+    "name": "Open Tech SpA"
+  },
+  "homepage": "https://github.com/Open-Tech-Cl-Spa/trello-mcp",
+  "license": "MIT",
+  "keywords": ["trello", "project-management", "kanban", "boards", "cards", "tasks"]
+}

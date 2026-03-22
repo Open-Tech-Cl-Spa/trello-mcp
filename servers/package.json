@@ -1,0 +1,10 @@
+{
+  "name": "trello-mcp-server",
+  "version": "0.1.0",
+  "description": "MCP server for Trello API integration",
+  "main": "index.js",
+  "type": "module",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.1"
+  }
+}
