@@ -3,43 +3,81 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
+import https from "node:https";
+import { URL } from "node:url";
 
 const API_KEY = process.env.TRELLO_API_KEY;
 const TOKEN = process.env.TRELLO_TOKEN;
-const BASE = "https://api.trello.com/1";
+const BASE_HOST = "api.trello.com";
+const BASE_PATH = "/1";
 
 if (!API_KEY || !TOKEN) {
   console.error("Missing TRELLO_API_KEY or TRELLO_TOKEN environment variables");
   process.exit(1);
 }
 
-function authParams() {
-  return `key=${API_KEY}&token=${TOKEN}`;
-}
+function trelloFetch(path, options = {}) {
+  return new Promise((resolve, reject) => {
+    const method = options.method || "GET";
 
-async function trelloFetch(path, options = {}) {
-  const method = options.method || "GET";
-  const separator = path.includes("?") ? "&" : "?";
-  let url = `${BASE}${path}${separator}${authParams()}`;
+    // Build URL with query params
+    const url = new URL(`https://${BASE_HOST}${BASE_PATH}${path}`);
+    url.searchParams.set("key", API_KEY);
+    url.searchParams.set("token", TOKEN);
 
-  const fetchOpts = { method, headers: { Accept: "application/json" } };
+    if (options.params) {
+      for (const [k, v] of Object.entries(options.params)) {
+        if (v !== null && v !== undefined) {
+          url.searchParams.set(k, String(v));
+        }
+      }
+    }
 
-  if (options.body) {
-    fetchOpts.headers["Content-Type"] = "application/json";
-    fetchOpts.body = JSON.stringify(options.body);
-  }
+    const headers = { Accept: "application/json" };
+    let bodyData;
 
-  if (options.params) {
-    const searchParams = new URLSearchParams(options.params);
-    url += `&${searchParams.toString()}`;
-  }
+    if (options.body) {
+      bodyData = JSON.stringify(options.body);
+      headers["Content-Type"] = "application/json";
+      headers["Content-Length"] = Buffer.byteLength(bodyData);
+    }
 
-  const res = await fetch(url, fetchOpts);
-  if (!res.ok) {
-    const errText = await res.text();
-    throw new Error(`Trello API ${method} ${path} failed (${res.status}): ${errText}`);
-  }
-  return res.json();
+    const reqOptions = {
+      hostname: BASE_HOST,
+      path: url.pathname + url.search,
+      method,
+      headers,
+      timeout: 30000,
+    };
+
+    const req = https.request(reqOptions, (res) => {
+      let data = "";
+      res.on("data", (chunk) => (data += chunk));
+      res.on("end", () => {
+        if (res.statusCode >= 400) {
+          reject(new Error(`Trello API ${method} ${path} failed (${res.statusCode}): ${data}`));
+        } else {
+          try {
+            resolve(JSON.parse(data));
+          } catch {
+            resolve(data);
+          }
+        }
+      });
+    });
+
+    req.on("error", (err) => {
+      reject(new Error(`Network error calling Trello API ${method} ${path}: ${err.message}`));
+    });
+
+    req.on("timeout", () => {
+      req.destroy();
+      reject(new Error(`Timeout calling Trello API ${method} ${path}`));
+    });
+
+    if (bodyData) req.write(bodyData);
+    req.end();
+  });
 }
 
 const server = new McpServer({ name: "trello", version: "0.1.0" });
